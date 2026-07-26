@@ -22,9 +22,12 @@ if(CONFIG_CANOPENNODE)
     CANopenNode/stack/CO_SYNC.c
     CANopenNode/stack/CO_TIME.c
     CANopenNode/stack/CO_trace.c
-    CANopenNode/stack/crc16-ccitt.c
     src/CO_driver.c
   )
+
+  # Use Zephyr's CRC16 CCITT instead of CANopenNode's own implementation.
+  # CONFIG_CRC must be enabled for this to work.
+  zephyr_compile_definitions(CO_USE_OWN_CRC16)
 
   zephyr_library_sources_ifdef(CONFIG_CANOPENNODE_SYNC_THREAD src/canopen_sync.c)
   zephyr_library_sources_ifdef(CONFIG_CANOPENNODE_STORAGE src/canopen_storage.c)

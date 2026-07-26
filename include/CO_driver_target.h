@@ -30,6 +30,9 @@ extern "C" {
 /* Use SDO buffer size from Kconfig */
 #define CO_SDO_BUFFER_SIZE CONFIG_CANOPENNODE_SDO_BUFFER_SIZE
 
+/* Use Zephyr's CRC16 CCITT implementation instead of CANopenNode's own */
+#define CO_USE_OWN_CRC16
+
 /* Use trace buffer size from Kconfig */
 #define CO_TRACE_BUFFER_SIZE_FIXED CONFIG_CANOPENNODE_TRACE_BUFFER_SIZE
 
