@@ -155,6 +155,9 @@ void canopen_od_unlock(void);
 typedef void (*canopen_rxmsg_callback_t)(void);
 void canopen_set_rxmsg_callback(canopen_rxmsg_callback_t callback);
 
+/** Callback invoked when a CANopen LED state changes. */
+typedef void (*canopen_led_callback_t)(bool value, void *arg);
+
 #ifdef __cplusplus
 }
 #endif

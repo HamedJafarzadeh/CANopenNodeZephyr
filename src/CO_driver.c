@@ -101,10 +101,10 @@ static void canopen_rx_callback(const struct device *dev, struct can_frame *fram
 
 	ARG_UNUSED(dev);
 
-	/* Fill our message structure */
+	/* Fill our message structure (convert DLC code to byte count) */
 	rxMsg.ident = frame->id;
-	rxMsg.DLC = frame->dlc;
-	memcpy(rxMsg.data, frame->data, frame->dlc);
+	rxMsg.DLC = can_dlc_to_bytes(frame->dlc);
+	memcpy(rxMsg.data, frame->data, rxMsg.DLC);
 
 	/* Loop through registered rx buffers in priority order */
 	for (i = 0; i < CANmodule->rxSize; i++) {
@@ -177,9 +177,12 @@ static void canopen_tx_retry(struct k_work *item)
 				LOG_ERR("failed to send CAN frame (err %d)",
 					err);
 				CO_errorReport(CANmodule->em,
-					       CO_EM_GENERIC_SOFTWARE_ERROR,
-					       CO_EMC_COMMUNICATION, 0);
-
+					       CO_EM_CAN_TX_OVERFLOW,
+					       CO_EMC_CAN_OVERRUN,
+					       buffer->ident);
+				/* Keep bufferFull set so the frame is
+				 * retried on the next TX completion. */
+				break;
 			}
 
 			buffer->bufferFull = false;

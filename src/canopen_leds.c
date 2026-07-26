@@ -6,7 +6,6 @@
  */
 
 #include <CANopen.h>
-#include <canopennode.h>
 
 extern CO_t *CO;
 
@@ -33,7 +32,15 @@ static void canopen_leds_update(struct k_timer *timer_id)
 	if (CO && CO->LEDs && CO->NMT) {
 		/* Advance LED state by 50ms */
 		CO_LEDs_process(CO->LEDs, 50000, CO->NMT->operatingState,
-			       false, 0, 0, 0, 0);
+				false,				/* LSSconfig */
+				false,				/* ErrCANbusOff */
+				false,				/* ErrCANbusWarn */
+				false,				/* ErrRpdo */
+				false,				/* ErrSync */
+				false,				/* ErrHbCons */
+				false,				/* ErrOther */
+				canopen_leds.program_download,	/* firmwareDownload */
+				NULL);				/* timerNext_us */
 
 		if (canopen_leds.program_download) {
 			green = CO_LED_GREEN(CO->LEDs, CO_LED_flash_3);
@@ -106,3 +113,4 @@ void canopen_leds_init(CO_NMT_t *nmt,
 void canopen_leds_program_download(bool in_progress)
 {
 	canopen_leds.program_download = in_progress;
+}

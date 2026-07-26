@@ -35,11 +35,9 @@ CO_t *CO = NULL;
 void canopen_leds_init(CO_NMT_t *nmt,
 		       void (*g)(bool, void *), void *ga,
 		       void (*r)(bool, void *), void *ra);
-void canopen_leds_poll(void);
 
 static struct gpio_dt_spec led_g = GPIO_DT_SPEC_GET_OR(DT_ALIAS(led1), gpios, {0});
 static struct gpio_dt_spec led_r = GPIO_DT_SPEC_GET_OR(DT_ALIAS(led0), gpios, {0});
-static uint32_t led_t;
 
 static void led_set(bool on, void *arg)
 {
@@ -53,12 +51,11 @@ static void led_init(CO_NMT_t *nmt)
 		gpio_pin_configure_dt(&led_g, GPIO_OUTPUT_INACTIVE);
 	if (led_r.port && gpio_is_ready_dt(&led_r))
 		gpio_pin_configure_dt(&led_r, GPIO_OUTPUT_INACTIVE);
+	/* LEDs are driven by an internal k_timer in canopen_leds.c */
 	canopen_leds_init(nmt, led_set, &led_g, led_set, &led_r);
-	led_t = k_uptime_get();
 }
 #else
 #define led_init(nmt)   do { (void)(nmt); } while (0)
-#define led_poll()      do {} while (0)
 #endif
 
 int main(void)
@@ -84,15 +81,15 @@ int main(void)
 	}
 	LOG_INF("Allocated %u bytes", heapMemoryUsed);
 
+	/* NMT "reset communication" re-initializes in-place (no MCU reset) */
 	while (reset != CO_RESET_APP) {
 		LOG_INF("Reset communication...");
 
-		CO->CANmodule->CANnormal = false;
 		CO_CANsetConfigurationMode(CANptr);
 		CO_CANmodule_disable(CO->CANmodule);
 
 		err = CO_CANinit(CO, CANptr, BITRATE);
-		if (err) { LOG_ERR("CO_CANinit: %d", err); return 0; }
+		if (err) { LOG_ERR("CO_CANinit: %d", err); break; }
 
 		err = CO_CANopenInit(CO, NULL, NULL, OD, NULL, NMT_CONTROL,
 				     FIRST_HB_TIME, SDO_SRV_TIMEOUT_TIME,
@@ -101,47 +98,52 @@ int main(void)
 		if (err != CO_ERROR_NO &&
 		    err != CO_ERROR_NODE_ID_UNCONFIGURED_LSS) {
 			LOG_ERR("CO_CANopenInit: %d (0x%X)", err, errInfo);
-			return 0;
+			break;
 		}
 
 		err = CO_CANopenInitPDO(CO, CO->em, OD,
 					CONFIG_CANOPEN_NODE_ID, &errInfo);
 		if (err != CO_ERROR_NO &&
 		    err != CO_ERROR_NODE_ID_UNCONFIGURED_LSS) {
-			LOG_ERR("CO_CANopenInitPDO: %d", err);
+			LOG_ERR("CO_CANopenInitPDO: %d (0x%X)", err, errInfo);
+			break;
 		}
 
 		CO_CANsetNormalMode(CO->CANmodule);
-                led_init(CO->NMT);
-                LOG_INF("Running...");
+		led_init(CO->NMT);
+		LOG_INF("Running...");
 
-                timePrevious = k_uptime_get();
-                reset = CO_RESET_NOT;
+		timePrevious = k_uptime_get();
+		reset = CO_RESET_NOT;
 
-                while (reset == CO_RESET_NOT) {
-                        uint32_t timeNow = k_uptime_get();
-                        uint32_t timeDiff_us = (timeNow - timePrevious) * 1000U;
-                        timePrevious = timeNow;
+		while (reset == CO_RESET_NOT) {
+			uint32_t timeNow = k_uptime_get();
+			uint32_t timeDiff_us = (timeNow - timePrevious) * 1000U;
+			timePrevious = timeNow;
 
-                        /* Mainline processing */
-                        reset = CO_process(CO, false, timeDiff_us, NULL);
-                        CO_CANmodule_process(CO->CANmodule);
+			/* Mainline processing */
+			reset = CO_process(CO, false, timeDiff_us, NULL);
+			CO_CANmodule_process(CO->CANmodule);
 
-                        /* Poll LEDs ~50ms (sync thread handles RT) */
-                        if (timeNow - led_t >= 50) {
-                                canopen_leds_poll();
-                                led_t = timeNow;
-                        }
+			/* Monitor for CAN bus-off */
+			if (CO_isError(CO->em, CO_EM_CAN_TX_BUS_OFF)) {
+				LOG_WRN("CAN bus-off");
+			}
+
 			k_sleep(K_MSEC(1));
 		}
 
-		if (reset == CO_RESET_COMM)
-			LOG_INF("Communication reset");
+		LOG_INF("NMT reset request: %d (%s)", reset,
+			reset == CO_RESET_APP ? "reset node" : "reset communication");
 	}
 
-	LOG_INF("Device reset");
+	/* NMT "reset node" (or init failure): full MCU reset */
 	CO_CANsetConfigurationMode(CANptr);
 	CO_delete(CO);
-	sys_reboot(SYS_REBOOT_COLD);
+	CO = NULL;
+	if (reset == CO_RESET_APP) {
+		LOG_INF("Node reset requested, rebooting...");
+		sys_reboot(SYS_REBOOT_COLD);
+	}
 	return 0;
 }
