@@ -44,6 +44,10 @@ extern "C" {
 #define CO_USE_LEDS 1
 #endif
 
+// Custom CANOpenNode Driver Configuration goes here, for example:
+// #define CO_CONFIG_SDO_SRV (CO_CONFIG_SDO_SRV_SEGMENTED | CO_CONFIG_SDO_SRV_BLOCK )
+
+
 #ifdef CONFIG_LITTLE_ENDIAN
 #define CO_LITTLE_ENDIAN
 #define CO_SWAP_16(x) (x)

@@ -1,4 +1,4 @@
-# CANopenNode Protocol Stack for Zephyr RTOS
+# CANopenNode v4.x Protocol Stack for Zephyr RTOS
 
 ## What is this
 
@@ -6,6 +6,8 @@
 protocol stack written in C. This repo, CANopenNodeZephyr, is the glue layer that connects it
 to the [Zephyr RTOS](https://github.com/zephyrproject-rtos/zephyr). It has the Zephyr CAN driver,
 Kconfig options, CMake build files, and a working sample.
+
+This code has been tested on STM32F072 (bxCAN), STM32H7(M_CAN), and FRDM-MCXN947 (FlexCAN) series. 
 
 ### Files
 
@@ -37,17 +39,6 @@ The sample ships with `native_sim.conf` as a reference config for simulation bui
 
 ---
 
-## What you need
-
-- Zephyr SDK (>= 0.17.0) or a matching toolchain
-- West (comes with the Zephyr workspace)
-- Python 3.8+ and `canopen` + `python-can` for testing from a PC:
-  ```bash
-  pip install canopen python-can
-  ```
-- CAN hardware on your board (onboard transceiver or external one wired to CAN TX/RX)
-- A host CAN adapter (SocketCAN, PCAN, Kvaser, etc.) for PC-side testing
-
 
 ## How to add it to your Zephyr workspace
 
@@ -59,7 +50,7 @@ Add this to your workspace `west.yml`:
 manifest:
   projects:
     - name: canopennodezephyr
-      url: https://github.com/vestas-wind-systems/CANopenNodeZephyr.git
+      url: https://github.com/zephyrproject-rtos/CANopenNodeZephyr.git
       revision: main
       submodules:
         - path: CANopenNode
@@ -76,57 +67,6 @@ west update
 
 Make `zephyr/submanifests/canopennodezephyr.yaml` with same content as above,
 then `west update`.
-
-### Method 3: Manual setup (no west needed)
-
-If you already have a Zephyr workspace and do not want to use west, you can add the
-module by hand.
-
-1. Clone or copy this repo into your workspace:
-
-   ```bash
-   git clone --recurse-submodules \
-       https://github.com/vestas-wind-systems/CANopenNodeZephyr.git \
-       custom/canopennodezephyr
-   ```
-
-   The `--recurse-submodules` flag also pulls in `CANopenNode/` which is a git submodule.
-   If you forgot the flag, run this inside the cloned folder:
-
-   ```bash
-   git submodule update --init
-   ```
-
-2. Tell Zephyr where to find it. There are two ways:
-
-   **a) Set `ZEPHYR_MODULES` (quick, one-off)**
-
-   ```bash
-   export ZEPHYR_MODULES="$(pwd)/custom/canopennodezephyr"
-   ```
-
-   Add this to your shell profile (`~/.bashrc`, `~/.zshrc`, etc.) to make it permanent.
-
-   **b) Add the path to your CMake project (per-app)**
-
-   In your own app's `CMakeLists.txt`, before `find_package(Zephyr ...)`:
-
-   ```cmake
-   list(APPEND ZEPHYR_MODULES "${CMAKE_CURRENT_SOURCE_DIR}/../../custom/canopennodezephyr")
-   ```
-
-3. That's it. The file `zephyr/module.yml` in the repo tells Zephyr where the Kconfig
-   and CMake files are, so the module is picked up automatically at build time.
-
-   You can verify it works with:
-
-   ```bash
-   west build -t list_modules 2>/dev/null | grep canopen
-   ```
-
-   If you see `canopennodezephyr` in the output, the module is detected.
-
----
 
 ## Build and flash
 
@@ -149,23 +89,6 @@ west flash
 
 User LEDs: `led0` = red, `led1` = green (CANopen status LEDs per CiA 303-3).
 
-### STM32F072RB Discovery
-
-Needs external CAN transceiver on `PB8` (CAN_RX) / `PB9` (CAN_TX).
-
-```bash
-west build -b stm32f072b_disco custom/canopennodezephyr/samples/canopennode
-west flash
-```
-
-### STM32F3 Discovery
-
-Needs external CAN transceiver on `PD0` (CAN_RX) / `PD1` (CAN_TX).
-
-```bash
-west build -b stm32f3_disco custom/canopennodezephyr/samples/canopennode
-west flash
-```
 
 ---
 
