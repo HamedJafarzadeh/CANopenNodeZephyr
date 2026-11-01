@@ -10,7 +10,7 @@ common:
   harness_config:
     type: one_line
     regex:
-      - "(.*)CANopen stack initialized"
+      - "(.*)app: Running\\.\\.\\."
 tests:
   sample.canopennode:
     depends_on: nvs
