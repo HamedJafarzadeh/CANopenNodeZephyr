@@ -9,6 +9,7 @@
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/sys/reboot.h>
 #include <CANopen.h>
+#include <canopennode.h>
 #include "OD.h"
 
 #define LOG_LEVEL LOG_LEVEL_INF
@@ -32,10 +33,6 @@ LOG_MODULE_REGISTER(app);
 CO_t *CO = NULL;
 
 #ifdef CONFIG_CANOPENNODE_LEDS
-void canopen_leds_init(CO_NMT_t *nmt,
-		       void (*g)(bool, void *), void *ga,
-		       void (*r)(bool, void *), void *ra);
-
 static struct gpio_dt_spec led_g = GPIO_DT_SPEC_GET_OR(DT_ALIAS(led1), gpios, {0});
 static struct gpio_dt_spec led_r = GPIO_DT_SPEC_GET_OR(DT_ALIAS(led0), gpios, {0});
 
@@ -109,6 +106,12 @@ int main(void)
 			break;
 		}
 
+		#ifdef CONFIG_CANOPENNODE_PROGRAM_DOWNLOAD
+		if (canopen_program_download_attach(OD, CO->NMT, CO->em) != 0) {
+			LOG_ERR("program download: OD entries missing");
+		}
+		#endif
+
 		CO_CANsetNormalMode(CO->CANmodule);
 		led_init(CO->NMT);
 		LOG_INF("Running...");
@@ -136,7 +139,9 @@ int main(void)
 		LOG_INF("NMT reset request: %d (%s)", reset,
 			reset == CO_RESET_APP ? "reset node" : "reset communication");
 	}
-
+	if (reset == CO_RESET_APP) {
+		k_sleep(K_MSEC(50));   /* flush pending CAN TX (e.g. SDO response) */
+	}
 	/* NMT "reset node" (or init failure): full MCU reset */
 	CO_CANsetConfigurationMode(CANptr);
 	CO_delete(CO);

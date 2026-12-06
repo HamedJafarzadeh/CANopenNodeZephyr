@@ -2,14 +2,13 @@
 FileName=DS301_profile.eds
 FileVersion=1
 FileRevision=1
-LastEDS=
 EDSVersion=4.0
 Description=
-CreationTime=12:00PM
+CreationTime=12:00AM
 CreationDate=11-23-2020
 CreatedBy=
-ModificationTime=2:07AM
-ModificationDate=03-17-2023
+ModificationTime=10:25PM
+ModificationDate=12-06-2026
 ModifiedBy=
 
 [DeviceInfo]
@@ -18,6 +17,7 @@ VendorNumber=
 ProductName=New Product
 ProductNumber=
 RevisionNumber=0
+OrderCode=
 BaudRate_10=1
 BaudRate_20=1
 BaudRate_50=1
@@ -35,6 +35,7 @@ GroupMessaging=0
 NrOfRXPDO=4
 NrOfTXPDO=4
 LSS_Supported=1
+NG_Slave=0
 
 [DummyUsage]
 Dummy0001=0
@@ -124,7 +125,7 @@ DefaultValue=0x00000000
 PDOMapping=0
 
 [OptionalObjects]
-SupportedObjects=30
+SupportedObjects=34
 1=0x1003
 2=0x1005
 3=0x1006
@@ -155,6 +156,10 @@ SupportedObjects=30
 28=0x1A01
 29=0x1A02
 30=0x1A03
+31=0x1F50
+32=0x1F51
+33=0x1F56
+34=0x1F57
 
 [1003]
 ParameterName=Pre-defined error field
@@ -1753,6 +1758,102 @@ ObjectType=0x7
 DataType=0x0007
 AccessType=rw
 DefaultValue=0x00000000
+PDOMapping=0
+
+[1F50]
+ParameterName=Program data
+ObjectType=0x8
+;StorageLocation=RAM
+SubNumber=0x2
+
+[1F50sub0]
+ParameterName=Highest sub-index supported
+ObjectType=0x7
+;StorageLocation=RAM
+DataType=0x0005
+AccessType=ro
+DefaultValue=0x01
+PDOMapping=0
+
+[1F50sub1]
+ParameterName=Program data
+ObjectType=0x7
+;StorageLocation=RAM
+DataType=0x000F
+AccessType=wo
+DefaultValue=
+PDOMapping=0
+
+[1F51]
+ParameterName=Program control
+ObjectType=0x8
+;StorageLocation=RAM
+SubNumber=0x2
+
+[1F51sub0]
+ParameterName=Highest sub-index supported
+ObjectType=0x7
+;StorageLocation=RAM
+DataType=0x0005
+AccessType=ro
+DefaultValue=0x01
+PDOMapping=0
+
+[1F51sub1]
+ParameterName=Program control
+ObjectType=0x7
+;StorageLocation=RAM
+DataType=0x0005
+AccessType=rw
+DefaultValue=0
+PDOMapping=0
+
+[1F56]
+ParameterName=Program software identification
+ObjectType=0x8
+;StorageLocation=RAM
+SubNumber=0x2
+
+[1F56sub0]
+ParameterName=Highest sub-index supported
+ObjectType=0x7
+;StorageLocation=RAM
+DataType=0x0005
+AccessType=ro
+DefaultValue=0x01
+PDOMapping=0
+
+[1F56sub1]
+ParameterName=Program software identification
+ObjectType=0x7
+;StorageLocation=RAM
+DataType=0x0007
+AccessType=ro
+DefaultValue=0
+PDOMapping=0
+
+[1F57]
+ParameterName=Flash status identification
+ObjectType=0x8
+;StorageLocation=RAM
+SubNumber=0x2
+
+[1F57sub0]
+ParameterName=Highest sub-index supported
+ObjectType=0x7
+;StorageLocation=RAM
+DataType=0x0005
+AccessType=ro
+DefaultValue=0x01
+PDOMapping=0
+
+[1F57sub1]
+ParameterName=Flash status identification
+ObjectType=0x7
+;StorageLocation=RAM
+DataType=0x0007
+AccessType=ro
+DefaultValue=0
 PDOMapping=0
 
 [ManufacturerObjects]
