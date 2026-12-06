@@ -32,8 +32,6 @@ can add them the way they need:
 - **NVS storage** - saving the Object Dictionary to flash is not in the default
   sample. If you need it, add `CONFIG_CANOPENNODE_STORAGE=y`, enable the NVS and
   Settings subsystems, and make sure your board has a `storage` partition.
-- **Firmware upgrade over CANopen** - not built in. This needs MCUboot, flash
-  map, stream flash, and the `canopen` runner.
 
 The sample ships with `native_sim.conf` as a reference config for simulation builds.
 

@@ -36,4 +36,15 @@ if(CONFIG_CANOPENNODE)
   zephyr_library_sources_ifdef(CONFIG_CANOPENNODE_PROGRAM_DOWNLOAD src/canopen_program.c)
   zephyr_library_sources_ifdef(CONFIG_CANOPENNODE_SYNC_THREAD src/canopen_sync.c)
 
+  # Make 'west flash --runner canopen' available on every board, not only
+  # on those whose board.cmake includes boards/common/canopen.board.cmake.
+  # Runner arguments such as --node-id come from the application's
+  # app_set_runner_args() macro.
+  if(CONFIG_CANOPENNODE_PROGRAM_DOWNLOAD)
+    get_property(canopen_runners GLOBAL PROPERTY ZEPHYR_RUNNERS)
+    if(NOT canopen IN_LIST canopen_runners)
+      board_finalize_runner_args(canopen)
+    endif()
+  endif()
+
 endif()
