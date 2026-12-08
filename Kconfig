@@ -51,15 +51,11 @@ config CANOPENNODE_STORAGE
 	depends on SETTINGS
 	default y
 	help
-	  Enable support for storing the CANopen object dictionary to
-	  non-volatile storage.
-
-config CANOPENNODE_STORAGE_HANDLER_ERASES_EEPROM
-	bool "Erase CANopen object dictionary EEPROM entries in storage handler"
-	depends on CANOPENNODE_STORAGE
-	help
-	  Erase CANopen object dictionary EEPROM entries upon write to
-	  object dictionary index 0x1011 subindex 1.
+	  Enable support for storing CANopen object dictionary entries to
+	  non-volatile storage using the Zephyr settings subsystem. Entries
+	  are stored on write of 0x65766173 ('save') to OD index 0x1010 and
+	  erased on write of 0x64616F6C ('load') to OD index 0x1011, after
+	  which the compiled-in defaults apply from the next reset.
 
 config CANOPENNODE_LEDS
 	bool "CANopen LED indicators"

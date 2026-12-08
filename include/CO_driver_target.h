@@ -44,6 +44,12 @@ extern "C" {
 #define CO_USE_LEDS 1
 #endif
 
+#ifdef CONFIG_CANOPENNODE_STORAGE
+#define CO_CONFIG_STORAGE CO_CONFIG_STORAGE_ENABLE
+#else
+#define CO_CONFIG_STORAGE 0
+#endif
+
 // Custom CANOpenNode Driver Configuration goes here, for example:
 // #define CO_CONFIG_SDO_SRV (CO_CONFIG_SDO_SRV_SEGMENTED | CO_CONFIG_SDO_SRV_BLOCK )
 
@@ -154,6 +160,23 @@ void canopen_od_unlock(void);
 #define CO_FLAG_READ(rxNew)    ((rxNew) != NULL)
 #define CO_FLAG_SET(rxNew)     do { rxNew = (void *)1L; } while (0)
 #define CO_FLAG_CLEAR(rxNew)   do { rxNew = NULL; } while (0)
+
+/**
+ * Data storage entry (OD 0x1010/0x1011), backed by the Zephyr settings
+ * subsystem. See CO_storage.h and canopennode.h.
+ */
+typedef struct {
+	/** Address of the data to store, e.g. &OD_PERSIST_COMM. */
+	void *addr;
+	/** Length of the data in bytes. */
+	size_t len;
+	/** OD 0x1010/0x1011 sub-index (2: communication, 3: application, 4+: manufacturer). */
+	uint8_t subIndexOD;
+	/** Attributes from CO_storage_attributes_t. */
+	uint8_t attr;
+	/** Settings key below "canopen/", e.g. "comm". Must be unique. */
+	const char *key;
+} CO_storage_entry_t;
 
 /* Incoming CAN message callback (ISR context, for waking main loop) */
 typedef void (*canopen_rxmsg_callback_t)(void);

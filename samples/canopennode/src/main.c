@@ -32,6 +32,19 @@ LOG_MODULE_REGISTER(app);
 
 CO_t *CO = NULL;
 
+#ifdef CONFIG_CANOPENNODE_STORAGE
+static CO_storage_t storage;
+static CO_storage_entry_t storage_entries[] = {
+	{
+		.addr = &OD_PERSIST_COMM,
+		.len = sizeof(OD_PERSIST_COMM),
+		.subIndexOD = 2,
+		.attr = CO_storage_cmd | CO_storage_restore,
+		.key = "comm",
+	},
+};
+#endif
+
 #ifdef CONFIG_CANOPENNODE_LEDS
 static struct gpio_dt_spec led_g = GPIO_DT_SPEC_GET_OR(DT_ALIAS(led1), gpios, {0});
 static struct gpio_dt_spec led_r = GPIO_DT_SPEC_GET_OR(DT_ALIAS(led0), gpios, {0});
@@ -61,6 +74,7 @@ int main(void)
 	CO_NMT_reset_cmd_t reset = CO_RESET_NOT;
 	uint32_t heapMemoryUsed = 0;
 	uint32_t errInfo;
+	uint32_t storage_err = 0;
 	const struct device *can_dev = CAN_DEV;
 	void *CANptr;
 	uint32_t timePrevious;
@@ -77,6 +91,17 @@ int main(void)
 		return 0;
 	}
 	LOG_INF("Allocated %u bytes", heapMemoryUsed);
+
+#ifdef CONFIG_CANOPENNODE_STORAGE
+	/* Load stored OD data before CO_CANopenInit() uses it */
+	if (canopen_storage_init(&storage, CO->CANmodule,
+				 OD_ENTRY_H1010_storeParameters,
+				 OD_ENTRY_H1011_restoreDefaultParameters,
+				 storage_entries, ARRAY_SIZE(storage_entries),
+				 &storage_err) != 0) {
+		LOG_ERR("storage init failed, using defaults");
+	}
+#endif
 
 	/* NMT "reset communication" re-initializes in-place (no MCU reset) */
 	while (reset != CO_RESET_APP) {
@@ -111,6 +136,11 @@ int main(void)
 			LOG_ERR("program download: OD entries missing");
 		}
 		#endif
+
+		if (storage_err != 0U) {
+			CO_errorReport(CO->em, CO_EM_NON_VOLATILE_MEMORY,
+				       CO_EMC_HARDWARE, storage_err);
+		}
 
 		CO_CANsetNormalMode(CO->CANmodule);
 		led_init(CO->NMT);
