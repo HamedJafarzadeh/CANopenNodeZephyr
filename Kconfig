@@ -72,6 +72,14 @@ config CANOPENNODE_LEDS_BICOLOR
 	  over the green LED in accordance with the CiA 303-3
 	  specification.
 
+config CANOPENNODE_LSS
+	bool "CANopen LSS slave"
+	default y
+	help
+	  Enable the LSS slave (CiA 305), which lets an LSS master change the
+	  node ID and bitrate over CAN. Storing them in non-volatile memory
+	  requires CANOPENNODE_STORAGE.
+
 config CANOPENNODE_SYNC_THREAD
 	bool "CANopen SYNC thread"
 	default y

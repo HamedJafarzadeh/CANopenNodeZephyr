@@ -87,6 +87,53 @@ int canopen_storage_init(CO_storage_t *storage, CO_CANmodule_t *CANmodule,
 int canopen_storage_save(uint8_t sub_index);
 #endif /* CONFIG_CANOPENNODE_STORAGE */
 
+#if defined(CONFIG_CANOPENNODE_LSS) || defined(__DOXYGEN__)
+/**
+ * @brief Initialize the LSS slave configuration.
+ *
+ * Sets the default node ID and bitrate. With CONFIG_CANOPENNODE_STORAGE,
+ * values stored by an LSS master (settings keys "lss/node_id" and
+ * "lss/bitrate") replace them. Call this once, before the first
+ * `CO_CANinit()`.
+ *
+ * @param dev     CAN device, must be ready.
+ * @param node_id Default node ID, 1-127 or CO_LSS_NODE_ID_ASSIGNMENT (0xFF)
+ *                to start unconfigured.
+ * @param bitrate Default bitrate in kbit/s.
+ *
+ * @return 0 on success, -EINVAL on invalid arguments, other negative errno
+ *         code if stored values could not be loaded (defaults are used).
+ */
+int canopen_lss_init(const struct device *dev, uint8_t node_id, uint16_t bitrate);
+
+/**
+ * @brief Attach the LSS slave to the CANopen stack.
+ *
+ * Call this in every communication reset, after `CO_CANinit()` and before
+ * `CO_CANopenInit()`.
+ *
+ * @param co      CANopenNode object.
+ * @param address LSS address, from OD 0x1018. Must be unique on the bus.
+ *
+ * @return CO_ERROR_NO on success, other CO_ReturnError_t on failure.
+ */
+CO_ReturnError_t canopen_lss_attach(CO_t *co, CO_LSS_address_t *address);
+
+/**
+ * @brief Get the node ID to use for the next communication reset.
+ *
+ * @return Node ID, or CO_LSS_NODE_ID_ASSIGNMENT (0xFF) if unconfigured.
+ */
+uint8_t canopen_lss_get_node_id(void);
+
+/**
+ * @brief Get the bitrate to pass to `CO_CANinit()`.
+ *
+ * @return Active bitrate in kbit/s.
+ */
+uint16_t canopen_lss_get_bitrate(void);
+#endif /* CONFIG_CANOPENNODE_LSS */
+
 /**
  * @brief Attach CANopen object dictionary program download handlers.
  *

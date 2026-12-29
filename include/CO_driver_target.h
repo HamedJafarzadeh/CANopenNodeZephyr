@@ -50,6 +50,10 @@ extern "C" {
 #define CO_CONFIG_STORAGE 0
 #endif
 
+#ifndef CONFIG_CANOPENNODE_LSS
+#define CO_CONFIG_LSS 0
+#endif
+
 // Custom CANOpenNode Driver Configuration goes here, for example:
 // #define CO_CONFIG_SDO_SRV (CO_CONFIG_SDO_SRV_SEGMENTED | CO_CONFIG_SDO_SRV_BLOCK )
 
